@@ -363,8 +363,10 @@ content:
     filename: '{primary}.json'
     view:
       primary: title
-      sort: date
-      order: desc
+      sort: [date]
+      default:
+        sort: date
+        order: desc
     fields:
       - name: title
         label: Article title
