@@ -69,6 +69,9 @@ content:
       - name: seoDescription
         label: Homepage Google description
         type: text
+      - name: seoKeywords
+        label: Homepage SEO keywords (comma-separated)
+        type: text
   - name: about
     label: About Page Photos
     type: file
