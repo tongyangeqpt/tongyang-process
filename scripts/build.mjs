@@ -411,4 +411,47 @@ fs.writeFileSync(path.join(dist,'robots.txt'),`User-agent: *\nAllow: /\nDisallow
 fs.writeFileSync(path.join(dist,'sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.filter(url => url !== '/manufacturing/').map(url=>`  <url><loc>${BASE}${url}</loc></url>`).join('\n')}\n</urlset>\n`);
 write('/thank-you/',shell({title:'Inquiry Submitted | Tongyang Process',description:'Thank you for contacting Tongyang Process.',url:'/thank-you/',noindex:true,body:`<section class="section"><div class="container" style="max-width:760px;text-align:center;padding-top:80px;padding-bottom:80px"><div class="eyebrow">REQUEST RECEIVED</div><h1>Thank you for your inquiry!</h1><p>Your request has been submitted successfully. Our team will review your requirements and contact you by email.</p><p class="form-hint" style="margin:22px 0">You will return to our homepage automatically in a few seconds.</p><a class="btn btn-primary" href="/">Return to homepage →</a></div></section><script>window.setTimeout(function(){window.location.replace('/')},7000)</script>`}));
 fs.writeFileSync(path.join(dist,'404.html'),shell({title:'Page not found | Tongyang Process',description:'This page could not be found.',url:'/404/',body:`<section class="section"><div class="container"><h1>Page not found</h1><p>Sorry, the requested page is unavailable.</p><a class="btn btn-primary" href="/">Back to homepage →</a></div></section>`}));
+// Generate an RSS 2.0 feed for LinkedIn and other article subscribers.
+// This feed only includes public Technical Insights content already built above.
+const rssArticles = insights.filter(item => String(item.title || '').trim() && String(item.summary || '').trim());
+const rssItems = rssArticles.slice(0, 30).map(item => {
+  const articleUrl = BASE + '/insights/' + encodeURIComponent(item.slug) + '/';
+  const parsedDate = /^\d{4}-\d{2}-\d{2}$/.test(String(item.date || ''))
+    ? new Date(item.date + 'T00:00:00Z')
+    : null;
+  const dateXml = parsedDate && !Number.isNaN(parsedDate.getTime())
+    ? '<pubDate>' + parsedDate.toUTCString() + '</pubDate>'
+    : '';
+  const imageUrl = safeImg(item.image)
+    ? (/^https:\/\//i.test(item.image) ? item.image : BASE + item.image)
+    : '';
+  const mediaXml = imageUrl ? '<media:content url="' + e(encodeURI(imageUrl)) + '" medium="image" />' : '';
+  return [
+    '  <item>',
+    '    <title>' + e(item.title) + '</title>',
+    '    <link>' + e(articleUrl) + '</link>',
+    '    <guid isPermaLink="true">' + e(articleUrl) + '</guid>',
+    '    <description>' + e(item.summary) + '</description>',
+    dateXml ? '    ' + dateXml : '',
+    mediaXml ? '    ' + mediaXml : '',
+    '  </item>'
+  ].filter(Boolean).join('\n');
+}).join('\n');
+const rss = [
+  '<?xml version="1.0" encoding="UTF-8"?>',
+  '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">',
+  '<channel>',
+  '  <title>Tongyang Process – Technical Insights</title>',
+  '  <link>' + BASE + '/insights/</link>',
+  '  <description>Industrial process equipment technical articles, RFQ guidance and manufacturing insights from Tongyang Process.</description>',
+  '  <language>en</language>',
+  '  <atom:link href="' + BASE + '/insights/rss.xml" rel="self" type="application/rss+xml" />',
+  '  <lastBuildDate>' + new Date().toUTCString() + '</lastBuildDate>',
+  rssItems,
+  '</channel>',
+  '</rss>',
+  ''
+].join('\n');
+fs.writeFileSync(path.join(dist, 'insights', 'rss.xml'), rss, 'utf8');
+
 console.log(`Generated ${urls.length} website pages in dist/`);
