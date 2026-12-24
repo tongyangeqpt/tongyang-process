@@ -13,9 +13,9 @@ export async function optimizeMedia(sourceDirectory, outputDirectory) {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
       const sub = path.join(rel, entry.name);
       if (entry.isDirectory()) visit(path.join(dir, entry.name), sub);
-      else if (/\.(png|jpe?g)$/i.test(entry.name) && !/(?:logo|favicon|icon|brand)/i.test(entry.name)) {
+      else if (/\.(png|jpe?g|webp)$/i.test(entry.name) && !/(?:favicon|icon)/i.test(entry.name)) {
         const source = path.join(dir, entry.name);
-        if (fs.statSync(source).size >= 100 * 1024) candidates.push({ source, relative: sub });
+        if (fs.statSync(source).size >= 30 * 1024) candidates.push({ source, relative: sub });
       }
     }
   }
@@ -28,10 +28,10 @@ export async function optimizeMedia(sourceDirectory, outputDirectory) {
       try {
         const input = fs.readFileSync(source);
         const hash = crypto.createHash('sha256').update(input).digest('hex').slice(0, 10);
-        const name = relative.replace(/\.(png|jpe?g)$/i, '');
+        const name = relative.replace(/\.(png|jpe?g|webp)$/i, '');
         const output = {};
         const original = await sharp(input).metadata();
-        for (const [key, width, quality] of [['small', 720, 76], ['large', 1500, 82]]) {
+        for (const [key, width, quality] of [['thumb', 480, 76], ['small', 720, 78], ['medium', 1200, 80], ['large', 1500, 82]]) {
           const filename = name + '.' + hash + '.' + key + '.webp';
           const destination = path.join(outputDirectory, filename);
           fs.mkdirSync(path.dirname(destination), { recursive: true });
@@ -40,13 +40,12 @@ export async function optimizeMedia(sourceDirectory, outputDirectory) {
             .resize({ width, withoutEnlargement: true })
             .webp({ quality, effort: 4 })
             .toFile(destination);
-          if (result.size < input.length) output[key] = '/media/' + filename.split(path.sep).join('/');
+          if (result.size < input.length) output[key] = { url: '/media/' + filename.split(path.sep).join('/'), width: result.width };
           else fs.unlinkSync(destination);
         }
-        if (output.small || output.large) {
+        if (Object.keys(output).length) {
           variants.set('/media/' + relative.split(path.sep).join('/'), {
-            small: output.small || output.large,
-            large: output.large || output.small,
+            sources: Object.values(output),
             width: original.autoOrient?.width || original.width,
             height: original.autoOrient?.height || original.height
           });
