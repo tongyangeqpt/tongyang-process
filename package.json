@@ -8,6 +8,8 @@
     "dev": "node scripts/build.mjs && npx serve dist"
   },
   "dependencies": {
-    "sharp": "^0.33.5"
+    "sharp": "^0.33.5",
+    "markdown-it": "^14.1.0",
+    "yaml": "^2.8.0"
   }
 }
