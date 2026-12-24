@@ -42,11 +42,13 @@ const img = (data, alt, cls='') => {
   if (!safeImg(data)) return '';
   const variant = optimizedImages.get(data);
   const priority = ['hero-image', 'detail-photo', 'article-cover-photo'].includes(cls);
-  const gallery = cls === 'equipment-gallery-photo' || cls === 'certificate-gallery-photo';
-  const chosen = variant ? (gallery ? variant.small : variant.large) : data;
-  const responsive = variant && variant.small !== variant.large
-    ? ` srcset="${safeImg(variant.small)} 720w, ${safeImg(variant.large)} 1500w" sizes="${cls === 'hero-image' ? '100vw' : gallery ? '(max-width: 700px) 100vw, 420px' : '(max-width: 800px) 100vw, 900px'}"`
-    : '';
+  const gallery = ['equipment-gallery-photo','certificate-gallery-photo'].includes(cls);
+  const card = !cls || gallery || cls === 'client-logo';
+  const sources = [...new Map((variant?.sources || []).map(v => [v.width,v])).values()].sort((a,b)=>a.width-b.width);
+  const target = cls === 'hero-image' ? 1500 : card ? 480 : 1200;
+  const chosen = (sources.find(v=>v.width>=target) || sources.at(-1))?.url || data;
+  const sizes = cls === 'hero-image' ? '100vw' : cls === 'client-logo' ? '180px' : card ? '(max-width: 700px) 90vw, 420px' : '(max-width: 800px) 100vw, 900px';
+  const responsive = sources.length > 1 ? ` srcset="${sources.map(v=>safeImg(v.url)+' '+v.width+'w').join(', ')}" sizes="${sizes}"` : '';
   const dimensions = variant ? ` width="${variant.width}" height="${variant.height}"` : '';
   return `<img class="${e(cls)}" src="${safeImg(chosen)}"${responsive}${dimensions} alt="${e(alt)}" loading="${priority ? 'eager' : 'lazy'}" decoding="async"${priority ? ' fetchpriority="high"' : ''}>`;
 };
@@ -271,7 +273,7 @@ const categoryProducts = category => {
   return `<section class="category-product-list" aria-label="Products in ${e(category.title)}"><h2>Products in ${e(category.title)}</h2><p>Browse equipment examples in this category. Specifications and scope are confirmed for each project.</p>${cards(entries, 'equipment')}</section>`;
 };
 // Render a responsive logo gallery once there are image entries.
-const clientSection = () => !clientReferences.length ? '' : `<section class="client-section" aria-labelledby="clients-heading"><div class="container"><div class="client-head"><div><span class="eyebrow">OUR EXPERIENCE</span><h2 id="clients-heading">${e(site.clientsHeading || 'Selected Customer References')}</h2><p>${e(site.clientsDescription || 'Selected customers and project partners from our industrial experience.')}</p></div>${site.clientsMore === true ? '<a class="client-more" href="/projects/">View more →</a>' : ''}</div><div class="client-grid">${clientReferences.map(c => `<div class="client-tile"><img src="${safeImg(c.logo)}" alt="${e(c.name)}" loading="lazy" decoding="async" title="${e(c.name)}"></div>`).join('')}</div></div></section>`;
+const clientSection = () => !clientReferences.length ? '' : `<section class="client-section" aria-labelledby="clients-heading"><div class="container"><div class="client-head"><div><span class="eyebrow">OUR EXPERIENCE</span><h2 id="clients-heading">${e(site.clientsHeading || 'Selected Customer References')}</h2><p>${e(site.clientsDescription || 'Selected customers and project partners from our industrial experience.')}</p></div>${site.clientsMore === true ? '<a class="client-more" href="/projects/">View more →</a>' : ''}</div><div class="client-grid">${clientReferences.map(c => `<div class="client-tile">${img(c.logo,c.name,'client-logo')}</div>`).join('')}</div></div></section>`;
 
 function write(url,markup){const sub=url==='/'?'':url.replace(/^\//,'');const folder=path.join(dist,sub);fs.mkdirSync(folder,{recursive:true});fs.writeFileSync(path.join(folder,'index.html'),markup);urls.push(url);}
 let urls=[];
