@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { readMarkdownInsights } from './markdown-insights.mjs';
 import path from 'node:path';
 import { optimizeMedia } from './optimize-images.mjs';
 
@@ -15,7 +16,8 @@ const equipment = readList('equipment');
 const products = fs.existsSync('content/products') ? readList('products') : [];
 const solutions = readList('solutions');
 const projects = fs.existsSync('content/projects') ? readList('projects').filter(x => x.published === true && x.title && x.summary) : [];
-const insights = readList('insights').sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+const jsonInsights = readList('insights');
+const insights = [...jsonInsights, ...readMarkdownInsights('content/insights', jsonInsights.map(item => item.slug))].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
 // Customer logos: show entries that have both a customer name and a valid image URL.
 const clientReferences = fs.existsSync('content/clients')
   ? readList('clients')
