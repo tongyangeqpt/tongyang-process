@@ -277,7 +277,7 @@ const clientSection = () => !clientReferences.length ? '' : `<section class="cli
 function write(url,markup){const sub=url==='/'?'':url.replace(/^\//,'');const folder=path.join(dist,sub);fs.mkdirSync(folder,{recursive:true});fs.writeFileSync(path.join(folder,'index.html'),markup);urls.push(url);}
 let urls=[];
 fs.rmSync(dist,{recursive:true,force:true});fs.mkdirSync(dist,{recursive:true});fs.cpSync('assets',path.join(dist,'assets'),{recursive:true});fs.cpSync('public',dist,{recursive:true});
-fs.writeFileSync(path.join(dist,'_redirects'),'/manufacturing/ /quality/ 301\n');
+fs.writeFileSync(path.join(dist,'_redirects'),'/manufacturing/ /quality/ 301\n/insights/ped-module-g-vs-b-f-pressure-vessels/ /insights/ped-module-g-vs-b-f/ 301\n');
 optimizedImages = await optimizeMedia(path.join(root, 'public/media'), path.join(dist, 'media'));
 
 
