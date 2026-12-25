@@ -226,9 +226,8 @@ const breadcrumbJSONLD = (url, title, breadcrumbName='') => {
   if (!parts.length) return '';
   const labels = {equipment:'Process Equipment',solutions:'Process Solutions',insights:'Insights',manufacturing:'Manufacturing',quality:'Quality',projects:'Projects',about:'About',contact:'Contact','towers-and-columns':'Towers & Columns','pressure-vessels':'Pressure Vessels','heat-exchangers':'Heat Exchangers',reactors:'Chemical Reactors',separators:'Process Separators',evaporators:'Evaporators & Crystallizers'};
   const items = [{name:'Home',item:BASE+'/' }];
-  let route = '';
   parts.forEach((part,index) => {
-    route += '/' + part + '/';
+    const route = '/' + parts.slice(0,index+1).join('/') + '/';
     const label = index === parts.length - 1
       ? (breadcrumbName || String(title || '').split('|')[0].trim())
       : (labels[part] || part.replace(/-/g,' ').replace(/(^|\s)\S/g,match=>match.toUpperCase()));
