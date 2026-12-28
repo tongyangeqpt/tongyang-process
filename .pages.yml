@@ -391,11 +391,17 @@ content:
       - name: inlineImage
         label: Article image 1 (after first section)
         type: image
-        description: Upload a real equipment photo or certificate. For the ASME article, choose the U certificate.
+        description: Upload a real equipment photo or certificate. For the ASME article, choose the current U certificate.
+      - name: inlineImageCaption
+        label: Article image 1 caption (optional)
+        type: string
       - name: inlineImage2
         label: Article image 2 (after second section)
         type: image
-        description: Upload another separate photo or certificate. For the ASME article, choose the U2 certificate.
+        description: Upload another separate photo or certificate. Historical certificates must be clearly labeled.
+      - name: inlineImage2Caption
+        label: Article image 2 caption (optional)
+        type: string
       - name: seoTitle
         label: Google title
         type: string
