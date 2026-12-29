@@ -15,7 +15,7 @@ export async function optimizeMedia(sourceDirectory, outputDirectory) {
       if (entry.isDirectory()) visit(path.join(dir, entry.name), sub);
       else if (/\.(png|jpe?g|webp)$/i.test(entry.name) && !/(?:favicon|icon)/i.test(entry.name)) {
         const source = path.join(dir, entry.name);
-        if (fs.statSync(source).size >= 30 * 1024) candidates.push({ source, relative: sub });
+        candidates.push({ source, relative: sub });
       }
     }
   }
@@ -31,6 +31,9 @@ export async function optimizeMedia(sourceDirectory, outputDirectory) {
         const name = relative.replace(/\.(png|jpe?g|webp)$/i, '');
         const output = {};
         const original = await sharp(input).metadata();
+        const originalDimensions = {sources: [], width: original.autoOrient?.width || original.width, height: original.autoOrient?.height || original.height};
+        if (originalDimensions.width && originalDimensions.height) variants.set('/media/' + relative.split(path.sep).join('/'), originalDimensions);
+        if (input.length < 30 * 1024) continue;
         for (const [key, width, quality] of [['thumb', 480, 76], ['small', 720, 78], ['medium', 1200, 80], ['large', 1500, 82]]) {
           const filename = name + '.' + hash + '.' + key + '.webp';
           const destination = path.join(outputDirectory, filename);
